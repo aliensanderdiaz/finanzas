@@ -12,875 +12,440 @@
 
     <link rel="icon" type="image/png" sizes="192x192" href="./finanzas.png">
     <link rel="apple-touch-icon" href="./finanzas.png">
-
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f8;
-            color: #333;
+            margin: 0
         }
 
         header {
-            position: sticky;
-            top: 0;
-            background: white;
-            padding: 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #ddd;
-            z-index: 100;
+            padding: 12px;
+            background: #fff;
+            border-bottom: 1px solid #ddd
         }
 
-        h1 {
-            font-size: 20px;
-        }
-
-        .container {
-            padding: 15px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
-        }
-
-        label {
-            display: block;
-            margin-top: 12px;
-            margin-bottom: 5px;
-            font-size: 14px;
-            font-weight: bold;
+        button {
+            border: 0;
+            border-radius: 8px;
+            padding: 12px;
+            background: #1565c0;
+            color: #fff
         }
 
         input,
         select,
         textarea {
             width: 100%;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 16px;
+            padding: 10px;
+            box-sizing: border-box
         }
 
         textarea {
-            resize: none;
-            height: 70px;
+            height: 60px
         }
 
-        button {
-            width: 100%;
-            border: none;
-            border-radius: 8px;
-            padding: 14px;
-            cursor: pointer;
-            font-size: 16px;
-            margin-top: 15px;
+        .container {
+            padding: 12px
         }
 
-        .btn-primary {
-            background: #1565c0;
-            color: white;
-        }
-
-        .btn-danger {
-            background: #c62828;
-            color: white;
-        }
-
-        .btn-secondary {
-            background: #666;
-            color: white;
-        }
-
-        .transaccion {
-            border-bottom: 1px solid #eee;
-            padding: 10px 0;
-        }
-
-        .transaccion:last-child {
-            border: none;
-        }
-
-        .tipo {
-            font-weight: bold;
-        }
-
-        .gasto {
-            color: #c62828;
-        }
-
-        .ingreso {
-            color: #2e7d32;
-        }
-
-        .transferencia {
-            color: #ef6c00;
-        }
-
-        #configPanel {
-            display: none;
+        .card {
+            background: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 12px
         }
 
         .hidden {
-            display: none;
+            display: none
         }
 
-        .gear {
-            background: none;
-            border: none;
-            font-size: 24px;
-            width: auto;
-            margin: 0;
+        .tx {
+            border-bottom: 1px solid #eee;
+            padding: 8px 0
         }
 
-        .account-row {
-            display: flex;
+        .saldo-row {
+            display: grid;
+            grid-template-columns: 80px 1fr 110px;
+            gap: 6px;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 10px;
+            margin-bottom: 6px
         }
 
-        .account-row input {
-            flex: 1;
+        .fmt {
+            text-align:
+                right;
+            font-weight: bold;
+            color: #1565c0
         }
 
-        .saldo-positivo {
+        #montoPreview {
+            font-size: 22px;
+            font-weight: bold;
             color: #2e7d32;
-            font-weight: bold;
+            padding: 8px 0
         }
 
-        .saldo-negativo {
-            color: #c62828;
-            font-weight: bold;
-        }
-
-        small {
-            color: #666;
+        .info {
+            font-size: 14px;
+            color: #555
         }
     </style>
 </head>
 
 <body>
-
     <header>
-        <h1>💰 Finanzas</h1>
-        <button class="gear" onclick="toggleConfig()">⚙️</button>
+        <h3>💰 Finanzas</h3><button onclick="toggleConfig()">⚙️</button>
     </header>
-
-    <div id="mainView">
-
-
+    <div id="mainView" class="container">
         <div class="card">
-
-            <label>Monto</label>
-            <input type="number" id="monto" step="0.01">
-
-            <label>Detalle</label>
-            <textarea id="detalle"></textarea>
-
-            <label>Tipo</label>
-            <select id="tipo">
+            <label>Monto</label><input id="monto" type="number">
+            <div id="montoPreview">$0</div>
+            <label>Detalle</label><textarea id="detalle"></textarea>
+            <label>Tipo</label><select id="tipo">
                 <option value="gasto">Gasto</option>
                 <option value="ingreso">Ingreso</option>
                 <option value="transferencia">Transferencia</option>
             </select>
-
             <label>Categoría</label>
-
-            <div style="display:flex;gap:8px;">
-                <select id="categoria" style="flex:1"></select>
-
-                <button type="button" onclick="agregarCategoria()" style="width:auto;padding:12px;">
-                    +
-                </button>
+            <div style="display:flex;gap:6px"><select id="categoria"></select><button type="button"
+                    onclick="agregarCategoria()">+</button></div>
+            <div id="normalWrap"><label>Cuenta</label><select id="cuenta"></select>
+                <div id="saldoDisponible" class="info"></div>
             </div>
-
-
-            <div id="cuentaNormal">
-
-                <label>Cuenta</label>
-                <select id="cuenta"></select>
-
+            <div id="transferWrap" class="hidden"><label>Desde</label><select id="desde"></select>
+                <div id="saldoDesde" class="info"></div><label>Hacia</label><select id="hacia"></select>
             </div>
-
-            <div id="cuentaTransferencia" class="hidden">
-
-                <label>Desde</label>
-                <select id="desde"></select>
-
-                <label>Hacia</label>
-                <select id="hacia"></select>
-
-            </div>
-
-            <button class="btn-primary" onclick="guardarMovimiento()">
-                Guardar
-            </button>
-
+            <button onclick="guardarMovimiento()">Guardar</button>
         </div>
-
+        <div id="resultado"></div>
         <div class="card">
-
-            <button class="btn-secondary" onclick="eliminarUltimaTransaccion()">
-                Deshacer último movimiento
-            </button>
-
-            <h3>Últimas 5 transacciones</h3>
-
+            <h4>Últimas 5 transacciones</h4>
             <div id="ultimas"></div>
-
         </div>
-
-
-
-
-
-
     </div>
-
-    <div id="configPanel">
-
+    <div id="configPanel" class="container hidden">
         <div class="card">
-
-            <h3>Configuración</h3>
-            <small>Saldos actuales</small>
-
+            <h4>Saldos</h4>
             <div id="saldos"></div>
-
-            <button class="btn-secondary" onclick="guardarSaldos()">
-                Guardar Saldos
-            </button>
-
+            <button onclick="guardarSaldos()">Guardar saldos</button>
         </div>
-
         <div class="card">
+            <button onclick="deshacerUltima()">Deshacer último movimiento</button>
+            <button onclick="exportarCSV()">Exportar CSV</button>
+            <button
+    onclick="arqueo()"
+    style="background:#ef6c00">
+    Arqueo
+</button>
+            <button
+    onclick="reiniciarTodo()"
+    style="background:#c62828">
+    Reiniciar todo
+</button>
 
-            <button class="btn-primary" onclick="exportarCSV()">
-                Descargar CSV
-            </button>
 
-            <button class="btn-danger" onclick="borrarTransacciones()">
-                Borrar Transacciones (Arqueo)
-            </button>
-
-            <button class="btn-danger" onclick="reiniciarTodo()">
-                Reiniciar Todo
-            </button>
-
-        </div>
-
+                </div>
     </div>
-
     <script>
 
-        const cuentas = [
-            "Base",
-            "Moneda",
-            "Billetera",
-            "NuTC",
-            "Nequi",
-            "Bancolombia"
-        ];
 
-        const categoriasIniciales = [
-            "Mercado",
-            "Mecato",
-            "Gasolina",
-            "Arriendo",
-            "Servicios",
-            "Gym",
-            "Proteina",
-            "Suscripciones",
-            "Impuestos",
-            "Negocio",
-            "Prestado",
-            "Devolucion"
-        ];
+        const cuentas = ['Base', 'Moneda', 'Billetera', 'NuTC', 'Nequi', 'Bancolombia'];
 
-        let modoConfig = false;
+        const categoriasBase = ['Mercado', 'Mecato', 'Gasolina', 'Arriendo', 'Servicios', 'Gym', 'Proteina', 'Suscripciones', 'Impuestos', 'Negocio'];
 
-        function iniciar() {
+        const cuentasConFondos = ['Base', 'Moneda', 'Billetera', 'Nequi', 'Bancolombia'];
 
-            if (!localStorage.getItem("balances")) {
 
-                const obj = {};
+        function gb() {
 
-                cuentas.forEach(c => obj[c] = 0);
+            return JSON.parse(localStorage.balances)
+        }
 
-                localStorage.setItem(
-                    "balances",
-                    JSON.stringify(obj)
-                );
+        function gt() {
+
+            return JSON.parse(localStorage.transactions)
+        }
+
+        function gc() {
+
+            return JSON.parse(localStorage.categories)
+        }
+
+
+        function init() {
+
+
+            if (!localStorage.balances) {
+                let b = {};
+                cuentas.forEach(c => b[c] = 0);
+                localStorage.balances = JSON.stringify(b)
             }
 
-            if (!localStorage.getItem("transactions")) {
-                localStorage.setItem(
-                    "transactions",
-                    JSON.stringify([])
-                );
-            }
+            if (!localStorage.transactions) localStorage.transactions = '[]';
 
-            if (!localStorage.getItem("categories")) {
-                localStorage.setItem(
-                    "categories",
-                    JSON.stringify(categoriasIniciales)
-                );
-            }
-
-            llenarSelects();
-            renderConfig();
-            renderUltimas();
-        }
-
-        function obtenerBalances() {
-            return JSON.parse(
-                localStorage.getItem("balances")
-            );
-        }
-
-        function obtenerTransacciones() {
-            return JSON.parse(
-                localStorage.getItem("transactions")
-            );
-        }
-
-        function obtenerCategorias() {
-            return JSON.parse(
-                localStorage.getItem("categories")
-            );
-        }
-
-        function guardarBalances(data) {
-            localStorage.setItem(
-                "balances",
-                JSON.stringify(data)
-            );
-        }
-
-        function guardarTransacciones(data) {
-            localStorage.setItem(
-                "transactions",
-                JSON.stringify(data)
-            );
-        }
-
-        function guardarCategorias(data) {
-            localStorage.setItem(
-                "categories",
-                JSON.stringify(data)
-            );
-        }
-
-        function calcularSaldoGeneral(balances) {
-
-            let total = 0;
-
-            Object.values(balances)
-                .forEach(v => total += Number(v));
-
-            return total;
-        }
-
-        function llenarSelects() {
-
-            const cuenta =
-                document.getElementById("cuenta");
-
-            const desde =
-                document.getElementById("desde");
-
-            const hacia =
-                document.getElementById("hacia");
-
-            cuenta.innerHTML = "";
-            desde.innerHTML = "";
-            hacia.innerHTML = "";
-
-            cuentas.forEach(c => {
-
-                cuenta.innerHTML +=
-                    `<option>${c}</option>`;
-
-                desde.innerHTML +=
-                    `<option>${c}</option>`;
-
-                hacia.innerHTML +=
-                    `<option>${c}</option>`;
-            });
+            if (!localStorage.categories) localStorage.categories = JSON.stringify(categoriasBase);
+            llenar();
 
             renderCategorias();
+
+            renderConfig();
+
+            renderUltimas();
+            actualizarSaldosInfo();
         }
 
-        function renderCategorias() {
 
-            const select =
-                document.getElementById("categoria");
-
-            select.innerHTML = "";
-
-            obtenerCategorias()
-                .forEach(cat => {
-
-                    select.innerHTML += `
-            <option>${cat}</option>
-            `;
-                });
-
+        function llenar() {
+            [cuenta, desde, hacia].forEach(s => s.innerHTML = '');
+            cuentas.forEach(c => [cuenta, desde, hacia].forEach(s => s.innerHTML += `<option>${c}</option>`))
         }
+
+
+        function
+            renderCategorias() {
+            categoria.innerHTML = '';
+            gc().forEach(c => categoria.innerHTML += `<option>${c}</option>`)
+        }
+
 
         function agregarCategoria() {
+            let n = prompt('Nueva categoría');
 
-            const nueva =
-                prompt("Nueva categoría:");
+            if (!n)
+                return;
+            let c = gc();
 
-            if (!nueva) return;
-
-            const categorias =
-                obtenerCategorias();
-
-            if (
-                !categorias.includes(nueva)
-            ) {
-
-                categorias.push(nueva);
-
-                guardarCategorias(categorias);
+            if (!c.includes(n)) {
+                c.push(n);
+                localStorage.categories = JSON.stringify(c);
 
                 renderCategorias();
+                categoria.value = n;
             }
         }
+
+
+        function total(b) {
+
+            return Object.values(b).reduce((a, v) => a + Number(v), 0)
+        }
+        monto.oninput = () => montoPreview.textContent = '$' + Number(monto.value || 0).toLocaleString('es-CO');
+
+
+        function actualizarSaldosInfo() {
+            let b = gb();
+            saldoDisponible.textContent = 'Disponible: $' + Number(b[cuenta.value]).toLocaleString('es-CO');
+            saldoDesde.textContent = 'Disponible: $' + Number(b[desde.value]).toLocaleString('es-CO');
+        }
+        cuenta.onchange = actualizarSaldosInfo;
+        desde.onchange = actualizarSaldosInfo;
+        tipo.onchange = () => {
+            normalWrap.classList.toggle('hidden', tipo.value === 'transferencia');
+            transferWrap.classList.toggle('hidden', tipo.value !== 'transferencia');
+
+        }
+
 
         function guardarMovimiento() {
+            let m = Number(monto.value);
 
-            const monto = Number(
-                document.getElementById("monto").value
-            );
-
-            if (monto <= 0) {
-                alert("Monto inválido");
+            if (m <= 0)
                 return;
-            }
+            let b = gb(), t = gt();
+            let obj = { fecha: new Date().toISOString(), tipo: tipo.value, categoria: categoria.value, monto: m, detalle: detalle.value };
 
-            const tipo =
-                document.getElementById("tipo").value;
 
-            const detalle =
-                document.getElementById("detalle").value;
+            if (tipo.value !== 'transferencia') {
+                let c = cuenta.value;
 
-            const categoria =
-                document.getElementById("categoria").value;
+                if (cuentasConFondos.includes(c) && tipo.value === 'gasto' && b[c] < m) {
+                    alert('Fondos insuficientes');
 
-            const balances =
-                obtenerBalances();
-
-            const transacciones =
-                obtenerTransacciones();
-
-            let saldoCuenta = 0;
-
-            if (tipo === "gasto") {
-
-                const cuenta =
-                    document.getElementById("cuenta").value;
-
-                balances[cuenta] -= monto;
-
-                saldoCuenta = balances[cuenta];
-
-                const saldoGeneral =
-                    calcularSaldoGeneral(balances);
-
-                transacciones.unshift({
-
-                    fecha:
-                        new Date().toISOString(),
-
-                    tipo,
-                    categoria,
-                    cuenta,
-                    monto,
-                    detalle,
-
-                    saldoCuenta,
-                    saldoGeneral
-
-                });
-
-                mostrarResultado(
-                    cuenta,
-                    saldoCuenta,
-                    saldoGeneral
-                );
-
-            }
-
-            if (tipo === "ingreso") {
-
-                const cuenta =
-                    document.getElementById("cuenta").value;
-
-                balances[cuenta] += monto;
-
-                saldoCuenta = balances[cuenta];
-
-                const saldoGeneral =
-                    calcularSaldoGeneral(balances);
-
-                transacciones.unshift({
-
-                    fecha:
-                        new Date().toISOString(),
-
-                    tipo,
-                    categoria,
-                    cuenta,
-                    monto,
-                    detalle,
-
-                    saldoCuenta,
-                    saldoGeneral
-
-                });
-
-                mostrarResultado(
-                    cuenta,
-                    saldoCuenta,
-                    saldoGeneral
-                );
-
-            }
-
-            if (tipo === "transferencia") {
-
-                const desde =
-                    document.getElementById("desde").value;
-
-                const hacia =
-                    document.getElementById("hacia").value;
-
-                balances[desde] -= monto;
-                balances[hacia] += monto;
-
-                const saldoGeneral =
-                    calcularSaldoGeneral(balances);
-
-                transacciones.unshift({
-
-                    fecha:
-                        new Date().toISOString(),
-
-                    tipo,
-                    categoria,
-                    desde,
-                    hacia,
-                    monto,
-                    detalle,
-
-                    saldoOrigen:
-                        balances[desde],
-
-                    saldoDestino:
-                        balances[hacia],
-
-                    saldoGeneral
-
-                });
-
-                mostrarResultado(
-                    `${desde} → ${hacia}`,
-                    "",
-                    saldoGeneral
-                );
-            }
-
-            guardarBalances(balances);
-            guardarTransacciones(transacciones);
-
-            renderConfig();
-            renderUltimas();
-
-            document.getElementById("monto").value = "";
-            document.getElementById("detalle").value = "";
-
-            document.getElementById("monto")
-                .focus();
-        }
-
-        function mostrarResultado(
-            cuenta,
-            saldoCuenta,
-            saldoGeneral
-        ) {
-
-            const div =
-                document.getElementById("resultado");
-
-            div.innerHTML = `
-    <div class="card"
-         style="
-         background:#E8F5E9">
-
-        <b>Movimiento guardado</b><br>
-
-        Cuenta:
-        ${cuenta}<br>
-
-        ${saldoCuenta !== ""
-                    ? `Saldo cuenta:
-               ${saldoCuenta.toLocaleString()}
-               <br>`
-                    : ""
+                    return;
                 }
 
-        Saldo general:
-        ${saldoGeneral.toLocaleString()}
-    </div>`;
-        }
-
-        function renderUltimas() {
-
-            const lista =
-                obtenerTransacciones()
-                    .slice(0, 5);
-
-            const cont =
-                document.getElementById("ultimas");
-
-            let html = "";
-
-            lista.forEach(t => {
-
-                html += `
-        <div class="transaccion">
-
-            <b>${t.tipo}</b>
-
-            <br>
-
-            ${t.categoria || ""}
-
-            <br>
-
-            $${Number(
-                    t.monto
-                ).toLocaleString()}
-
-            <br>
-
-            ${t.detalle || ""}
-
-            <br>
-
-            General:
-            $${Number(
-                    t.saldoGeneral
-                ).toLocaleString()}
-
-        </div>
-        `;
-            });
-
-            cont.innerHTML = html;
-        }
-
-        function renderConfig() {
-
-            const balances =
-                obtenerBalances();
-
-            let html = "";
-
-            cuentas.forEach(c => {
-
-                html += `
-        <div
-          style="
-          margin-bottom:10px">
-
-            <label>${c}</label>
-
-            <input
-                id="saldo_${c}"
-                type="number"
-                value="${balances[c]}"
-            >
-        </div>
-        `;
-            });
-
-            document
-                .getElementById("saldos")
-                .innerHTML = html;
-        }
-
-        function guardarSaldos() {
-
-            const balances = {};
-
-            cuentas.forEach(c => {
-
-                balances[c] =
-                    Number(
-                        document.getElementById(
-                            "saldo_" + c
-                        ).value
-                    );
-
-            });
-
-            guardarBalances(balances);
-
-            alert("Guardado");
-        }
-
-        function toggleConfig() {
-
-            modoConfig = !modoConfig;
-
-            document.getElementById(
-                "mainView"
-            ).style.display =
-                modoConfig ? "none" : "block";
-
-            document.getElementById(
-                "configPanel"
-            ).style.display =
-                modoConfig ? "block" : "none";
-        }
-
-        function deshacerUltima() {
-
-            const trans =
-                obtenerTransacciones();
-
-            if (!trans.length) {
-
-                alert("No hay movimientos");
-                return;
+                if (tipo.value === 'gasto') b[c] -= m;
+                else b[c] += m;
+                obj.cuenta = c;
+                obj.saldoCuenta = b[c];
             }
+            else {
 
-            const ultima =
-                trans.shift();
 
-            const balances =
-                obtenerBalances();
+                if (desde.value === hacia.value)
+                    return;
 
-            if (
-                ultima.tipo === "gasto"
-            ) {
+                if (cuentasConFondos.includes(desde.value) && b[desde.value] < m) {
+                    alert('Fondos insuficientes');
 
-                balances[
-                    ultima.cuenta
-                ] += ultima.monto;
+                    return;
+                } b[desde.value] -= m;
+                b[hacia.value] += m;
+                obj.desde = desde.value;
+                obj.hacia = hacia.value;
+                obj.saldoOrigen = b[desde.value];
+                obj.saldoDestino = b[hacia.value];
             }
+            obj.saldoGeneral = total(b);
+            t.unshift(obj);
+            localStorage.balances = JSON.stringify(b);
+            localStorage.transactions = JSON.stringify(t);
 
-            if (
-                ultima.tipo === "ingreso"
-            ) {
+            resultado.innerHTML = '<div class="card">Saldo general: $' + obj.saldoGeneral.toLocaleString('es-CO') + '</div>';
+            monto.value = '';
+            detalle.value = '';
+            montoPreview.textContent = '$0';
 
-                balances[
-                    ultima.cuenta
-                ] -= ultima.monto;
-            }
-
-            if (
-                ultima.tipo === "transferencia"
-            ) {
-
-                balances[
-                    ultima.desde
-                ] += ultima.monto;
-
-                balances[
-                    ultima.hacia
-                ] -= ultima.monto;
-            }
-
-            guardarBalances(balances);
-            guardarTransacciones(trans);
-
-            renderConfig();
             renderUltimas();
 
-            alert(
-                "Última transacción eliminada"
-            );
+            renderConfig();
+            actualizarSaldosInfo();
         }
+
+
+        function
+            renderUltimas() {
+            ultimas.innerHTML = gt().slice(0, 5).map(x => {
+
+                if (x.tipo === 'transferencia')
+                    return `<div class='tx'><b>Transferencia</b><br>${x.desde} → ${x.hacia}<br>$${Number(x.monto).toLocaleString('es-CO')}<br>Origen:$${Number(x.saldoOrigen).toLocaleString('es-CO')} Destino:$${Number(x.saldoDestino).toLocaleString('es-CO')}<br>General:$${Number(x.saldoGeneral).toLocaleString('es-CO')}</div>`;
+
+                return `<div class='tx'><b>${x.tipo}</b> - ${x.categoria}<br>Cuenta: ${x.cuenta}<br>$${Number(x.monto).toLocaleString('es-CO')}<br>Saldo cuenta:$${Number(x.saldoCuenta).toLocaleString('es-CO')}<br>General:$${Number(x.saldoGeneral).toLocaleString('es-CO')}</div>`;
+            }).join('')
+        }
+
+
+        function
+            renderConfig() {
+            let b = gb();
+            saldos.innerHTML = cuentas.map(c => `<div class='saldo-row'><div>${c}</div><input id='s_${c}' type='number' value='${b[c]}' oninput='fmt("${c}")'><div class='fmt' id='f_${c}'>$${Number(b[c]).toLocaleString('es-CO')}</div></div>`).join('')
+        }
+
+
+        function fmt(c) {
+            let v = Number(document.getElementById('s_' + c).value || 0);
+            document.getElementById('f_' + c).textContent = '$' + v.toLocaleString('es-CO')
+        }
+
+
+        function guardarSaldos() {
+            let b = {};
+            cuentas.forEach(c => b[c] = Number(document.getElementById('s_' + c).value || 0));
+            localStorage.balances = JSON.stringify(b);
+            actualizarSaldosInfo();
+            alert('Guardado')
+        }
+
+
+        function toggleConfig() {
+            mainView.classList.toggle('hidden');
+            configPanel.classList.toggle('hidden')
+        }
+
+
+        function deshacerUltima() {
+            let t = gt();
+
+            if (!t.length)
+                return;
+            let u = t.shift(), b = gb();
+
+            if (u.tipo === 'gasto') b[u.cuenta] += u.monto;
+            else
+
+                if (u.tipo === 'ingreso') b[u.cuenta] -= u.monto;
+                else {
+                    b[u.desde] += u.monto;
+                    b[u.hacia] -= u.monto;
+
+                } localStorage.transactions = JSON.stringify(t);
+            localStorage.balances = JSON.stringify(b);
+
+            renderConfig();
+
+            renderUltimas();
+            actualizarSaldosInfo();
+        }
+
 
         function exportarCSV() {
-
-            const trans =
-                obtenerTransacciones();
-
-            let csv =
-                "fecha,tipo,categoria,cuenta,desde,hacia,monto,detalle,saldo_cuenta,saldo_general\n";
-
-            trans.forEach(t => {
-
-                csv += `"${t.fecha}","${t.tipo}","${t.categoria || ""}","${t.cuenta || ""}","${t.desde || ""}","${t.hacia || ""}","${t.monto}","${t.detalle || ""}","${t.saldoCuenta || ""}","${t.saldoGeneral || ""}"\n`;
-
-            });
-
-            const blob =
-                new Blob(
-                    [csv],
-                    { type: "text/csv" }
-                );
-
-            const url =
-                URL.createObjectURL(blob);
-
-            const ahora =
-                new Date();
-
-            const nombre =
-                "finanzas_" +
-                ahora.getFullYear() +
-                "-" +
-                String(
-                    ahora.getMonth() + 1
-                ).padStart(2, '0') +
-                "-" +
-                String(
-                    ahora.getDate()
-                ).padStart(2, '0') +
-                "_" +
-                String(
-                    ahora.getHours()
-                ).padStart(2, '0') +
-                "-" +
-                String(
-                    ahora.getMinutes()
-                ).padStart(2, '0') +
-                "-" +
-                String(
-                    ahora.getSeconds()
-                ).padStart(2, '0') +
-                ".csv";
-
-            const a =
-                document.createElement("a");
-
-            a.href = url;
-            a.download = nombre;
-
+            let
+                r = ['fecha,tipo,categoria,cuenta,desde,hacia,monto,detalle,saldoCuenta,saldoGeneral'];
+            gt().forEach(x =>
+                r.push([x.fecha, x.tipo, x.categoria || '', x.cuenta || '', x.desde || '', x.hacia || '', x.monto, x.detalle || '', x.saldoCuenta || '', x.saldoGeneral || ''].join(',')));
+            let a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([r.join('\n')], { type: 'text / csv' }));
+            let d = new Date();
+            a.download = `finanzas_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}-${String(d.getSeconds()).padStart(2, '0')}.csv`;
             a.click();
         }
+        init();
 
-        window.onload = iniciar;
+        function reiniciarTodo(){
 
+    if(
+        !confirm(
+            "¿Eliminar todos los datos?"
+        )
+    ) return;
+
+    const balances = {};
+
+    cuentas.forEach(c=>{
+        balances[c]=0;
+    });
+
+    localStorage.setItem(
+        "balances",
+        JSON.stringify(balances)
+    );
+
+    localStorage.setItem(
+        "transactions",
+        "[]"
+    );
+
+    localStorage.setItem(
+        "categories",
+        JSON.stringify(
+            categoriasBase
+        )
+    );
+
+    renderCategorias();
+    renderConfig();
+    renderUltimas();
+
+    alert(
+        "Aplicación reiniciada"
+    );
+}
+
+function arqueo(){
+
+    if(
+        !confirm(
+            "¿Borrar transacciones y conservar saldos actuales?"
+        )
+    ) return;
+
+    localStorage.setItem(
+        "transactions",
+        "[]"
+    );
+
+    renderUltimas();
+
+    alert(
+        "Arqueo realizado"
+    );
+}
     </script>
-
 </body>
 
 </html>

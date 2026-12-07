@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Finanzas PWA</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #fff;
+            border-bottom: 1px solid #ddd
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0
+        }
+
+        .container {
+            padding: 12px
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 6px;
+            box-sizing: border-box
+        }
+
+        button {
+            border: 0;
+            border-radius: 8px;
+            background: #1565c0;
+            color: #fff
+        }
+
+        .row {
+            display: flex;
+            gap: 6px
+        }
+
+        .row button {
+            width: 60px
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .tx {
+            border-bottom: 1px solid #eee;
+            padding: 8px 0
+        }
+
+        .saldo-row {
+            display: grid;
+            grid-template-columns: 90px 1fr 120px;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .saldo-nombre {
+            font-weight: bold;
+        }
+
+        .saldo-formato {
+            text-align: right;
+            color: #1565c0;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>💰 Finanzas</h1><button onclick="toggleConfig()" style="width:auto">⚙️</button>
+    </header>
+    <div id="mainView" class="container">
+        <div class="card">
+            <label>Monto</label>
+            <input id="monto" type="number" inputmode="numeric">
+            <div id="montoFormateado"></div>
+            <label>Detalle</label>
+            <textarea id="detalle">
+                </textarea>
+            <label>Tipo</label>
+            <select id="tipo">
+                <option value="gasto">Gasto</option>
+                <option value="ingreso">Ingreso</option>
+                <option value="transferencia">Transferencia</option>
+            </select>
+            <div class="row">
+                <div style="flex:1">
+                    <label>Categoría</label>
+                    <select id="categoria">
+
+                    </select>
+                </div>
+                <button type="button" onclick="agregarCategoria()">+</button>
+            </div>
+            <div id="normal">
+                <label>Cuenta</label>
+                <select id="cuenta">
+
+                </select>
+            </div>
+            <div id="trans" class="hidden">
+                <label>Desde</label>
+                <select id="desde">
+
+                </select>
+                <label>Hacia</label>
+                <select id="hacia">
+                </select>
+            </div>
+            <button onclick="guardarMovimiento()">Guardar</button>
+        </div>
+        <div id="resultado">
+
+        </div>
+        <div class="card">
+            <h3>Últimas 5 transacciones</h3>
+            <div id="ultimas">
+
+            </div>
+        </div>
+    </div>
+    <div id="configPanel" class="container hidden">
+        <div class="card">
+            <h3>Saldos</h3>
+            <div id="saldos">
+
+            </div>
+            <button onclick="guardarSaldos()">Guardar saldos</button>
+        </div>
+        <div class="card">
+            <button onclick="deshacerUltima()">Deshacer último movimiento</button>
+            <button onclick="exportarCSV()">Exportar CSV</button>
+        </div>
+    </div>
+    <script>
+        const cuentas = ['Base', 'Moneda', 'Billetera', 'NuTC', 'Nequi', 'Bancolombia'];
+        const catsDef = ['Mercado', 'Mecato', 'Gasolina', 'Arriendo', 'Servicios', 'Gym', 'Proteina', 'Suscripciones', 'Impuestos', 'Negocio'];
+
+        function init() {
+
+
+            if (!localStorage.balances) {
+
+                let b = {};
+                cuentas.forEach(c => b[c] = 0);
+                localStorage.balances = JSON.stringify(b)
+            }
+
+            if (!localStorage.transactions) localStorage.transactions = '[]';
+
+            if (!localStorage.categories) localStorage.categories = JSON.stringify(catsDef);
+            llenar();
+            renderCategorias();
+            renderConfig();
+            renderUltimas();
+            tipo.onchange()
+        }
+
+        function getB() {
+            return JSON.parse(localStorage.balances)
+        }
+
+        function getT() {
+            return JSON.parse(localStorage.transactions)
+        }
+
+        function getC() {
+            return JSON.parse(localStorage.categories)
+        }
+
+        function llenar() {
+            [cuenta, desde, hacia].forEach(s => s.innerHTML = '');
+            cuentas.forEach(c => { [cuenta, desde, hacia].forEach(s => s.innerHTML += `<option>${c}</option>`) })
+        }
+
+        function renderCategorias() {
+            categoria.innerHTML = '';
+            getC().forEach(c => categoria.innerHTML += `<option>${c}</option>`)
+        }
+
+        function agregarCategoria() {
+
+            let n = prompt('Nueva categoría');
+
+            if (!n) return;
+
+            let c = getC();
+
+            if (!c.includes(n)) {
+                c.push(n);
+                localStorage.categories = JSON.stringify(c);
+                renderCategorias();
+                categoria.value = n
+            }
+        }
+
+        function total(b) {
+            return Object.values(b).reduce((a, v) => a + Number(v), 0)
+        }
+
+        tipo.onchange = () => {
+            normal.classList.toggle('hidden', tipo.value === 'transferencia');
+            trans.classList.toggle('hidden', tipo.value !== 'transferencia')
+        };
+
+        function guardarMovimiento() {
+
+            let m = Number(monto.value);
+
+            if (m <= 0) return;
+
+            let b = getB(), t = getT(), tg = total(b), obj = { fecha: new Date().toISOString(), tipo: tipo.value, categoria: categoria.value, monto: m, detalle: detalle.value };
+
+            if (tipo.value === 'gasto') {
+                obj.cuenta = cuenta.value;
+                b[cuenta.value] -= m;
+                obj.saldoCuenta = b[cuenta.value]
+            } else
+
+                if (tipo.value === 'ingreso') {
+                    obj.cuenta = cuenta.value;
+                    b[cuenta.value] += m;
+                    obj.saldoCuenta = b[cuenta.value]
+                } else {
+
+                    if (desde.value === hacia.value) return;
+                    b[desde.value] -= m;
+                    b[hacia.value] += m;
+                    obj.desde = desde.value;
+                    obj.hacia = hacia.value;
+                    obj.saldoOrigen = b[desde.value];
+                    obj.saldoDestino = b[hacia.value]
+                } obj.saldoGeneral = total(b);
+            t.unshift(obj);
+            localStorage.balances = JSON.stringify(b);
+            localStorage.transactions = JSON.stringify(t);
+            resultado.innerHTML = `<div class='card'>Saldo general: $${obj.saldoGeneral.toLocaleString()}</div>`;
+            monto.value = '';
+            detalle.value = '';
+            renderConfig();
+            renderUltimas()
+        }
+
+        function renderUltimas() { ultimas.innerHTML = getT().slice(0, 5).map(x => `<div class='tx'><b>${x.tipo}</b> - ${x.categoria}<br>$${x.monto.toLocaleString()}<br>General: $${x.saldoGeneral.toLocaleString()}</div>`).join('') }
+
+        function renderConfig() {
+
+            let b = getB();
+            saldos.innerHTML = cuentas.map(c => {
+
+                const valor = b[c] || 0;
+
+                return `
+    <div class="saldo-row">
+
+        <div class="saldo-nombre">
+            ${c}
+        </div>
+
+        <input
+            id="s_${c}"
+            type="number"
+            value="${valor}"
+            oninput="actualizarFormato('${c}')">
+
+        <div
+            id="f_${c}"
+            class="saldo-formato">
+
+            $${valor.toLocaleString('es-CO')}
+        </div>
+
+    </div>
+    `;
+
+            }).join('');
+        }
+
+        function guardarSaldos() {
+
+            let b = {};
+            cuentas.forEach(c => b[c] = Number(document.getElementById('s_' + c).value || 0));
+            localStorage.balances = JSON.stringify(b);
+            alert('Guardado')
+        }
+
+        function toggleConfig() {
+            mainView.classList.toggle('hidden');
+            configPanel.classList.toggle('hidden')
+        }
+
+        function deshacerUltima() {
+
+            let t = getT();
+
+            if (!t.length) return;
+
+            let u = t.shift(), b = getB();
+
+            if (u.tipo === 'gasto') b[u.cuenta] += u.monto;
+            else
+
+                if (u.tipo === 'ingreso') b[u.cuenta] -= u.monto;
+                else {
+                    b[u.desde] += u.monto;
+                    b[u.hacia] -= u.monto
+                } localStorage.transactions = JSON.stringify(t);
+            localStorage.balances = JSON.stringify(b);
+            renderConfig();
+            renderUltimas()
+        }
+
+        function exportarCSV() {
+
+
+            let rows = ['fecha,tipo,categoria,cuenta,desde,hacia,monto,detalle,saldoCuenta,saldoGeneral'];
+            getT()
+                .forEach(x => rows.push([x.fecha, x.tipo, x.categoria, x.cuenta || '', x.desde || '', x.hacia || '', x.monto, (x.detalle || '')
+                .replace(/,/g, ' '), x.saldoCuenta || '', x.saldoGeneral || ''].join(',')));
+
+            let blob = new Blob([rows.join('\n')], { type: 'text / csv' });
+
+            let a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+
+            let d = new Date();
+            a.download = `finanzas_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}-${String(d.getSeconds()).padStart(2, '0')}.csv`;
+            a.click()
+        }
+
+        init();
+
+        monto.addEventListener("input", () => {
+
+            const valor =
+                Number(monto.value || 0);
+
+            montoFormateado.textContent =
+                "$" + valor.toLocaleString("es-CO");
+
+        });
+
+        function actualizarFormato(cuenta) {
+
+            const valor = Number(
+                document.getElementById(
+                    `s_${cuenta}`
+                ).value || 0
+            );
+
+            document.getElementById(
+                `f_${cuenta}`
+            ).textContent =
+                '$' + valor.toLocaleString('es-CO');
+
+        }
+
+    </script>
+</body>
+
+</html>
