@@ -177,92 +177,105 @@
         <button class="gear" onclick="toggleConfig()">⚙️</button>
     </header>
 
-    <div class="container">
+    <div id="mainView">
 
-        <div class="home">
-            <div class="card">
 
-                <label>Monto</label>
-                <input type="number" id="monto" step="0.01">
+        <div class="card">
 
-                <label>Detalle</label>
-                <textarea id="detalle"></textarea>
+            <label>Monto</label>
+            <input type="number" id="monto" step="0.01">
 
-                <label>Tipo</label>
-                <select id="tipo">
-                    <option value="gasto">Gasto</option>
-                    <option value="ingreso">Ingreso</option>
-                    <option value="transferencia">Transferencia</option>
-                </select>
+            <label>Detalle</label>
+            <textarea id="detalle"></textarea>
 
-                <div id="cuentaNormal">
+            <label>Tipo</label>
+            <select id="tipo">
+                <option value="gasto">Gasto</option>
+                <option value="ingreso">Ingreso</option>
+                <option value="transferencia">Transferencia</option>
+            </select>
 
-                    <label>Cuenta</label>
-                    <select id="cuenta"></select>
+            <label>Categoría</label>
 
-                </div>
+            <div style="display:flex;gap:8px;">
+                <select id="categoria" style="flex:1"></select>
 
-                <div id="cuentaTransferencia" class="hidden">
-
-                    <label>Desde</label>
-                    <select id="desde"></select>
-
-                    <label>Hacia</label>
-                    <select id="hacia"></select>
-
-                </div>
-
-                <button class="btn-primary" onclick="guardarMovimiento()">
-                    Guardar
+                <button type="button" onclick="agregarCategoria()" style="width:auto;padding:12px;">
+                    +
                 </button>
+            </div>
+
+
+            <div id="cuentaNormal">
+
+                <label>Cuenta</label>
+                <select id="cuenta"></select>
 
             </div>
 
-            <div class="card">
+            <div id="cuentaTransferencia" class="hidden">
 
-                <button class="btn-secondary" onclick="eliminarUltimaTransaccion()">
-                    Deshacer último movimiento
-                </button>
+                <label>Desde</label>
+                <select id="desde"></select>
 
-                <h3>Últimas 5 transacciones</h3>
-
-                <div id="ultimas"></div>
+                <label>Hacia</label>
+                <select id="hacia"></select>
 
             </div>
+
+            <button class="btn-primary" onclick="guardarMovimiento()">
+                Guardar
+            </button>
+
+        </div>
+
+        <div class="card">
+
+            <button class="btn-secondary" onclick="eliminarUltimaTransaccion()">
+                Deshacer último movimiento
+            </button>
+
+            <h3>Últimas 5 transacciones</h3>
+
+            <div id="ultimas"></div>
+
         </div>
 
 
 
-        <div id="configPanel">
 
-            <div class="card">
 
-                <h3>Configuración</h3>
-                <small>Saldos actuales</small>
 
-                <div id="saldos"></div>
+    </div>
 
-                <button class="btn-secondary" onclick="guardarSaldos()">
-                    Guardar Saldos
-                </button>
+    <div id="configPanel">
 
-            </div>
+        <div class="card">
 
-            <div class="card">
+            <h3>Configuración</h3>
+            <small>Saldos actuales</small>
 
-                <button class="btn-primary" onclick="exportarCSV()">
-                    Descargar CSV
-                </button>
+            <div id="saldos"></div>
 
-                <button class="btn-danger" onclick="borrarTransacciones()">
-                    Borrar Transacciones (Arqueo)
-                </button>
+            <button class="btn-secondary" onclick="guardarSaldos()">
+                Guardar Saldos
+            </button>
 
-                <button class="btn-danger" onclick="reiniciarTodo()">
-                    Reiniciar Todo
-                </button>
+        </div>
 
-            </div>
+        <div class="card">
+
+            <button class="btn-primary" onclick="exportarCSV()">
+                Descargar CSV
+            </button>
+
+            <button class="btn-danger" onclick="borrarTransacciones()">
+                Borrar Transacciones (Arqueo)
+            </button>
+
+            <button class="btn-danger" onclick="reiniciarTodo()">
+                Reiniciar Todo
+            </button>
 
         </div>
 
@@ -271,53 +284,67 @@
     <script>
 
         const cuentas = [
-            "base",
-            "moneda",
-            "billetera",
-            "nutc",
-            "nu",
-            "claropay",
-            "nequi",
-            "nequiuva",
-            "bancolombia",
-            "daviplata",
-            "meli"
+            "Base",
+            "Moneda",
+            "Billetera",
+            "NuTC",
+            "Nequi",
+            "Bancolombia"
         ];
 
-        function cargarDatos() {
+        const categoriasIniciales = [
+            "Mercado",
+            "Mecato",
+            "Gasolina",
+            "Arriendo",
+            "Servicios",
+            "Gym",
+            "Proteina",
+            "Suscripciones",
+            "Impuestos",
+            "Negocio",
+            "Prestado",
+            "Devolucion"
+        ];
+
+        let modoConfig = false;
+
+        function iniciar() {
 
             if (!localStorage.getItem("balances")) {
 
-                const balances = {};
+                const obj = {};
 
-                cuentas.forEach(c => {
-                    balances[c] = 0;
-                });
+                cuentas.forEach(c => obj[c] = 0);
 
                 localStorage.setItem(
                     "balances",
-                    JSON.stringify(balances)
+                    JSON.stringify(obj)
                 );
-
-                document.getElementById("configPanel").style.display = "block";
             }
 
             if (!localStorage.getItem("transactions")) {
-                localStorage.setItem("transactions", "[]");
+                localStorage.setItem(
+                    "transactions",
+                    JSON.stringify([])
+                );
             }
 
+            if (!localStorage.getItem("categories")) {
+                localStorage.setItem(
+                    "categories",
+                    JSON.stringify(categoriasIniciales)
+                );
+            }
+
+            llenarSelects();
+            renderConfig();
+            renderUltimas();
         }
 
         function obtenerBalances() {
             return JSON.parse(
                 localStorage.getItem("balances")
-            );
-        }
-
-        function guardarBalances(b) {
-            localStorage.setItem(
-                "balances",
-                JSON.stringify(b)
             );
         }
 
@@ -327,18 +354,53 @@
             );
         }
 
-        function guardarTransacciones(t) {
+        function obtenerCategorias() {
+            return JSON.parse(
+                localStorage.getItem("categories")
+            );
+        }
+
+        function guardarBalances(data) {
+            localStorage.setItem(
+                "balances",
+                JSON.stringify(data)
+            );
+        }
+
+        function guardarTransacciones(data) {
             localStorage.setItem(
                 "transactions",
-                JSON.stringify(t)
+                JSON.stringify(data)
             );
+        }
+
+        function guardarCategorias(data) {
+            localStorage.setItem(
+                "categories",
+                JSON.stringify(data)
+            );
+        }
+
+        function calcularSaldoGeneral(balances) {
+
+            let total = 0;
+
+            Object.values(balances)
+                .forEach(v => total += Number(v));
+
+            return total;
         }
 
         function llenarSelects() {
 
-            const cuenta = document.getElementById("cuenta");
-            const desde = document.getElementById("desde");
-            const hacia = document.getElementById("hacia");
+            const cuenta =
+                document.getElementById("cuenta");
+
+            const desde =
+                document.getElementById("desde");
+
+            const hacia =
+                document.getElementById("hacia");
 
             cuenta.innerHTML = "";
             desde.innerHTML = "";
@@ -346,64 +408,56 @@
 
             cuentas.forEach(c => {
 
-                cuenta.innerHTML += `<option>${c}</option>`;
-                desde.innerHTML += `<option>${c}</option>`;
-                hacia.innerHTML += `<option>${c}</option>`;
+                cuenta.innerHTML +=
+                    `<option>${c}</option>`;
 
+                desde.innerHTML +=
+                    `<option>${c}</option>`;
+
+                hacia.innerHTML +=
+                    `<option>${c}</option>`;
             });
+
+            renderCategorias();
+        }
+
+        function renderCategorias() {
+
+            const select =
+                document.getElementById("categoria");
+
+            select.innerHTML = "";
+
+            obtenerCategorias()
+                .forEach(cat => {
+
+                    select.innerHTML += `
+            <option>${cat}</option>
+            `;
+                });
 
         }
 
-        function renderConfig() {
+        function agregarCategoria() {
 
-            const balances = obtenerBalances();
+            const nueva =
+                prompt("Nueva categoría:");
 
-            let html = "";
+            if (!nueva) return;
 
-            cuentas.forEach(c => {
+            const categorias =
+                obtenerCategorias();
 
-                let clase =
-                    balances[c] >= 0
-                        ? "saldo-positivo"
-                        : "saldo-negativo";
+            if (
+                !categorias.includes(nueva)
+            ) {
 
-                html += `
-        <div class="account-row">
-            <label style="width:120px">${c}</label>
-            <input
-                type="number"
-                id="saldo_${c}"
-                value="${balances[c]}"
-            >
-            <span class="${clase}">
-                ${balances[c].toLocaleString()}
-            </span>
-        </div>
-        `;
-            });
+                categorias.push(nueva);
 
-            document.getElementById("saldos").innerHTML = html;
-        }
+                guardarCategorias(categorias);
 
-        function guardarSaldos() {
-
-            const balances = {};
-
-            cuentas.forEach(c => {
-
-                balances[c] = Number(
-                    document.getElementById(
-                        "saldo_" + c
-                    ).value || 0
-                );
-
-            });
-
-            guardarBalances(balances);
-
-            alert("Saldos guardados");
-            renderConfig();
-
+                renderCategorias();
+            }
         }
 
         function guardarMovimiento() {
@@ -417,16 +471,22 @@
                 return;
             }
 
-            const detalle =
-                document.getElementById("detalle").value;
-
             const tipo =
                 document.getElementById("tipo").value;
 
-            const balances = obtenerBalances();
-            const transacciones = obtenerTransacciones();
+            const detalle =
+                document.getElementById("detalle").value;
 
-            const fecha = new Date().toISOString();
+            const categoria =
+                document.getElementById("categoria").value;
+
+            const balances =
+                obtenerBalances();
+
+            const transacciones =
+                obtenerTransacciones();
+
+            let saldoCuenta = 0;
 
             if (tipo === "gasto") {
 
@@ -435,14 +495,32 @@
 
                 balances[cuenta] -= monto;
 
+                saldoCuenta = balances[cuenta];
+
+                const saldoGeneral =
+                    calcularSaldoGeneral(balances);
+
                 transacciones.unshift({
-                    fecha,
+
+                    fecha:
+                        new Date().toISOString(),
+
                     tipo,
-                    monto,
+                    categoria,
                     cuenta,
+                    monto,
                     detalle,
-                    nuevoSaldo: balances[cuenta]
+
+                    saldoCuenta,
+                    saldoGeneral
+
                 });
+
+                mostrarResultado(
+                    cuenta,
+                    saldoCuenta,
+                    saldoGeneral
+                );
 
             }
 
@@ -453,14 +531,32 @@
 
                 balances[cuenta] += monto;
 
+                saldoCuenta = balances[cuenta];
+
+                const saldoGeneral =
+                    calcularSaldoGeneral(balances);
+
                 transacciones.unshift({
-                    fecha,
+
+                    fecha:
+                        new Date().toISOString(),
+
                     tipo,
-                    monto,
+                    categoria,
                     cuenta,
+                    monto,
                     detalle,
-                    nuevoSaldo: balances[cuenta]
+
+                    saldoCuenta,
+                    saldoGeneral
+
                 });
+
+                mostrarResultado(
+                    cuenta,
+                    saldoCuenta,
+                    saldoGeneral
+                );
 
             }
 
@@ -472,278 +568,316 @@
                 const hacia =
                     document.getElementById("hacia").value;
 
-                if (desde === hacia) {
-                    alert("Seleccione cuentas diferentes");
-                    return;
-                }
-
                 balances[desde] -= monto;
                 balances[hacia] += monto;
 
+                const saldoGeneral =
+                    calcularSaldoGeneral(balances);
+
                 transacciones.unshift({
-                    fecha,
+
+                    fecha:
+                        new Date().toISOString(),
+
                     tipo,
-                    monto,
+                    categoria,
                     desde,
                     hacia,
+                    monto,
                     detalle,
-                    nuevoSaldoDesde: balances[desde],
-                    nuevoSaldoHacia: balances[hacia]
+
+                    saldoOrigen:
+                        balances[desde],
+
+                    saldoDestino:
+                        balances[hacia],
+
+                    saldoGeneral
+
                 });
 
+                mostrarResultado(
+                    `${desde} → ${hacia}`,
+                    "",
+                    saldoGeneral
+                );
             }
 
             guardarBalances(balances);
             guardarTransacciones(transacciones);
+
+            renderConfig();
+            renderUltimas();
 
             document.getElementById("monto").value = "";
             document.getElementById("detalle").value = "";
 
-            renderUltimas();
-            renderConfig();
+            document.getElementById("monto")
+                .focus();
+        }
 
-            document.getElementById("monto").focus();
-            document.getElementById("monto").select();
+        function mostrarResultado(
+            cuenta,
+            saldoCuenta,
+            saldoGeneral
+        ) {
 
+            const div =
+                document.getElementById("resultado");
+
+            div.innerHTML = `
+    <div class="card"
+         style="
+         background:#E8F5E9">
+
+        <b>Movimiento guardado</b><br>
+
+        Cuenta:
+        ${cuenta}<br>
+
+        ${saldoCuenta !== ""
+                    ? `Saldo cuenta:
+               ${saldoCuenta.toLocaleString()}
+               <br>`
+                    : ""
+                }
+
+        Saldo general:
+        ${saldoGeneral.toLocaleString()}
+    </div>`;
         }
 
         function renderUltimas() {
 
-            const t = obtenerTransacciones()
-                .slice(0, 5);
+            const lista =
+                obtenerTransacciones()
+                    .slice(0, 5);
+
+            const cont =
+                document.getElementById("ultimas");
 
             let html = "";
 
-            t.forEach(x => {
+            lista.forEach(t => {
 
-                const fecha =
-                    new Date(x.fecha)
-                        .toLocaleString();
+                html += `
+        <div class="transaccion">
 
-                if (x.tipo === "transferencia") {
+            <b>${t.tipo}</b>
 
-                    html += `
-            <div class="transaccion">
-                <div class="tipo transferencia">
-                Transferencia
-                </div>
+            <br>
 
-                <div>
-                ${x.desde} → ${x.hacia}
-                </div>
+            ${t.categoria || ""}
 
-                <div>
-                $${x.monto.toLocaleString()}
-                </div>
+            <br>
 
-                <div>${x.detalle}</div>
+            $${Number(
+                    t.monto
+                ).toLocaleString()}
 
-                <small>${fecha}</small>
-                <div>Nuevo Saldo Desde:$${x.nuevoSaldoDesde.toLocaleString()}</div>
-                <div>Nuevo Saldo Hacia:$${x.nuevoSaldoHacia.toLocaleString()}</div>
-            </div>
-            `;
+            <br>
 
-                } else {
+            ${t.detalle || ""}
 
-                    html += `
-            <div class="transaccion">
-                <div class="tipo ${x.tipo}">
-                ${x.tipo}
-                </div>
+            <br>
 
-                <div>${x.cuenta}</div>
+            General:
+            $${Number(
+                    t.saldoGeneral
+                ).toLocaleString()}
 
-                <div>
-                $${x.monto.toLocaleString()}
-                </div>
-
-                <div>${x.detalle}</div>
-
-                <small>${fecha}</small>
-                <div>Nuevo Saldo: $${x.nuevoSaldo.toLocaleString()}</div>
-            `;
-                }
-
+        </div>
+        `;
             });
 
-            document.getElementById("ultimas").innerHTML = html;
-
+            cont.innerHTML = html;
         }
 
-        function borrarTransacciones() {
+        function renderConfig() {
 
-            if (
-                !confirm("¿Borrar todas las transacciones?")
-            ) return;
+            const balances =
+                obtenerBalances();
 
-            guardarTransacciones([]);
+            let html = "";
 
-            renderUltimas();
+            cuentas.forEach(c => {
 
+                html += `
+        <div
+          style="
+          margin-bottom:10px">
+
+            <label>${c}</label>
+
+            <input
+                id="saldo_${c}"
+                type="number"
+                value="${balances[c]}"
+            >
+        </div>
+        `;
+            });
+
+            document
+                .getElementById("saldos")
+                .innerHTML = html;
         }
 
-        function reiniciarTodo() {
-
-            if (
-                !confirm("¿Reiniciar saldos y movimientos?")
-            ) return;
+        function guardarSaldos() {
 
             const balances = {};
 
             cuentas.forEach(c => {
-                balances[c] = 0;
-            });
 
-            guardarBalances(balances);
-            guardarTransacciones([]);
-
-            renderConfig();
-            renderUltimas();
-
-        }
-
-        function exportarCSV() {
-
-            const t = obtenerTransacciones();
-
-            let csv =
-                "fecha,tipo,cuenta,desde,hacia,monto,detalle,nuevoSaldo,nuevoSaldoDesde,nuevoSaldoHacia\n";
-
-            t.forEach(x => {
-
-                csv += `"${x.fecha}","${x.tipo}","${x.cuenta || ""}","${x.desde || ""}","${x.hacia || ""}","${x.monto}","${(x.detalle || "").replace(/"/g, "'")}","${x.nuevoSaldo|| ""}","${x.nuevoSaldoDesde|| ""}","${x.nuevoSaldoHacia|| ""}"\n`;
+                balances[c] =
+                    Number(
+                        document.getElementById(
+                            "saldo_" + c
+                        ).value
+                    );
 
             });
 
-            const blob = new Blob(
-                ["\uFEFF" + csv],
-                { type: "text/csv;charset=utf-8;" }
-            );
-
-            const url =
-                URL.createObjectURL(blob);
-
-            const a =
-                document.createElement("a");
-
-            a.href = url;
-
-
-            const ahora = new Date();
-
-            const fechaHora =
-                ahora.getFullYear() +
-                "-" +
-                String(ahora.getMonth() + 1).padStart(2, "0") +
-                "-" +
-                String(ahora.getDate()).padStart(2, "0") +
-                "_" +
-                String(ahora.getHours()).padStart(2, "0") +
-                "-" +
-                String(ahora.getMinutes()).padStart(2, "0") +
-                "-" +
-                String(ahora.getSeconds()).padStart(2, "0");
-
-            a.download =
-                `finanzas_${fechaHora}.csv`;
-            a.click();
-
-        }
-
-        function eliminarUltimaTransaccion() {
-
-            const transacciones =
-                obtenerTransacciones();
-
-            if (!transacciones.length) {
-                alert("No hay movimientos");
-                return;
-            }
-
-            if (!confirm("¿Deshacer última transacción?")) {
-                return;
-            }
-
-            const balances = obtenerBalances();
-
-            const ultima = transacciones.shift();
-
-            if (ultima.tipo === "gasto") {
-                balances[ultima.cuenta] += ultima.monto;
-            }
-
-            if (ultima.tipo === "ingreso") {
-                balances[ultima.cuenta] -= ultima.monto;
-            }
-
-            if (ultima.tipo === "transferencia") {
-                balances[ultima.desde] += ultima.monto;
-                balances[ultima.hacia] -= ultima.monto;
-            }
-
             guardarBalances(balances);
-            guardarTransacciones(transacciones);
 
-            renderConfig();
-            renderUltimas();
-
-            alert("Último movimiento eliminado");
+            alert("Guardado");
         }
-
-        let modoConfig = false;
 
         function toggleConfig() {
 
             modoConfig = !modoConfig;
 
-            const panel =
-                document.getElementById("configPanel");
+            document.getElementById(
+                "mainView"
+            ).style.display =
+                modoConfig ? "none" : "block";
 
-
-            panel.style.display =
-                panel.style.display === "block"
-                    ? "none"
-                    : "block";
-
-            const home = document.querySelector(".home");
-
-            home.style.display =
-                home.style.display === "none"
-                    ? "block"
-                    : "none";
-
-
-
+            document.getElementById(
+                "configPanel"
+            ).style.display =
+                modoConfig ? "block" : "none";
         }
 
-        document
-            .getElementById("tipo")
-            .addEventListener("change", function () {
+        function deshacerUltima() {
 
-                const transferencia =
-                    this.value === "transferencia";
+            const trans =
+                obtenerTransacciones();
 
-                document
-                    .getElementById("cuentaNormal")
-                    .classList.toggle(
-                        "hidden",
-                        transferencia
-                    );
+            if (!trans.length) {
 
-                document
-                    .getElementById("cuentaTransferencia")
-                    .classList.toggle(
-                        "hidden",
-                        !transferencia
-                    );
+                alert("No hay movimientos");
+                return;
+            }
+
+            const ultima =
+                trans.shift();
+
+            const balances =
+                obtenerBalances();
+
+            if (
+                ultima.tipo === "gasto"
+            ) {
+
+                balances[
+                    ultima.cuenta
+                ] += ultima.monto;
+            }
+
+            if (
+                ultima.tipo === "ingreso"
+            ) {
+
+                balances[
+                    ultima.cuenta
+                ] -= ultima.monto;
+            }
+
+            if (
+                ultima.tipo === "transferencia"
+            ) {
+
+                balances[
+                    ultima.desde
+                ] += ultima.monto;
+
+                balances[
+                    ultima.hacia
+                ] -= ultima.monto;
+            }
+
+            guardarBalances(balances);
+            guardarTransacciones(trans);
+
+            renderConfig();
+            renderUltimas();
+
+            alert(
+                "Última transacción eliminada"
+            );
+        }
+
+        function exportarCSV() {
+
+            const trans =
+                obtenerTransacciones();
+
+            let csv =
+                "fecha,tipo,categoria,cuenta,desde,hacia,monto,detalle,saldo_cuenta,saldo_general\n";
+
+            trans.forEach(t => {
+
+                csv += `"${t.fecha}","${t.tipo}","${t.categoria || ""}","${t.cuenta || ""}","${t.desde || ""}","${t.hacia || ""}","${t.monto}","${t.detalle || ""}","${t.saldoCuenta || ""}","${t.saldoGeneral || ""}"\n`;
 
             });
 
-        cargarDatos();
-        llenarSelects();
-        renderConfig();
-        renderUltimas();
+            const blob =
+                new Blob(
+                    [csv],
+                    { type: "text/csv" }
+                );
+
+            const url =
+                URL.createObjectURL(blob);
+
+            const ahora =
+                new Date();
+
+            const nombre =
+                "finanzas_" +
+                ahora.getFullYear() +
+                "-" +
+                String(
+                    ahora.getMonth() + 1
+                ).padStart(2, '0') +
+                "-" +
+                String(
+                    ahora.getDate()
+                ).padStart(2, '0') +
+                "_" +
+                String(
+                    ahora.getHours()
+                ).padStart(2, '0') +
+                "-" +
+                String(
+                    ahora.getMinutes()
+                ).padStart(2, '0') +
+                "-" +
+                String(
+                    ahora.getSeconds()
+                ).padStart(2, '0') +
+                ".csv";
+
+            const a =
+                document.createElement("a");
+
+            a.href = url;
+            a.download = nombre;
+
+            a.click();
+        }
+
+        window.onload = iniciar;
 
     </script>
 
